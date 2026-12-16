@@ -9,9 +9,21 @@ import json
 import os
 from datetime import datetime
 
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, request, send_from_directory
 
 app = Flask(__name__)
+
+
+@app.after_request
+def add_cors_headers(response):
+    """Allow the frontend dashboard (e.g. built with Bolt) to call this API from another origin."""
+    response.headers["Access-Control-Allow-Origin"] = "*"
+    response.headers["Access-Control-Allow-Methods"] = "GET, POST, PUT, DELETE, OPTIONS"
+    response.headers["Access-Control-Allow-Headers"] = "Content-Type"
+    # Lets pages on public sites (like the Bolt preview) reach this local server in Chrome
+    if request.headers.get("Access-Control-Request-Private-Network") == "true":
+        response.headers["Access-Control-Allow-Private-Network"] = "true"
+    return response
 
 DATA_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "courses.json")
 VALID_STATUSES = ["Not Started", "In Progress", "Completed"]
@@ -70,6 +82,17 @@ def validate_fields(data, partial=False):
     if "target_date" in data and not validate_date(data["target_date"]):
         return "Invalid target_date. Use format YYYY-MM-DD"
     return None
+
+
+# ---------- Dashboard (frontend generated with Bolt) ----------
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+
+@app.route("/")
+def dashboard():
+    """Serve the CodeCraftHub learning dashboard (dashboard.html) at http://localhost:5000/"""
+    return send_from_directory(BASE_DIR, "dashboard.html")
 
 
 # ---------- API endpoints ----------
@@ -158,4 +181,5 @@ if __name__ == "__main__":
     print("- CodeCraftHub API is starting...")
     print(f"- Data will be stored in: {DATA_FILE}")
     print("- API will be available at: http://localhost:5000")
+    print("- Dashboard: http://localhost:5000/")
     app.run(debug=True, port=5000)

@@ -40,6 +40,7 @@ Each course has:
 - ✅ Clear error messages with correct HTTP status codes (400, 404)
 - ✅ Consistent JSON responses with a `success` flag
 - ✅ Ready-made test scripts for Windows
+- ✅ **Web dashboard** (`dashboard.html`, generated with Bolt.new) to add, view, edit and delete courses in the browser
 
 ---
 
@@ -93,6 +94,12 @@ You should see:
 The API is now live at **http://127.0.0.1:5000**. Keep this terminal open while you use the API. Press `CTRL + C` to stop the server.
 
 > 💡 Debug mode is on, so the server reloads automatically when you edit `app.py`.
+
+### Open the dashboard
+
+With the server running, open **http://localhost:5000/** in your browser to use the CodeCraftHub dashboard.
+
+You can also open `dashboard.html` with VS Code's **Live Server** extension (right-click → *Open with Live Server*). It calls the API at `http://localhost:5000/api/courses`, which allows cross-origin requests (CORS).
 
 ---
 
@@ -290,6 +297,7 @@ Create a request, choose the method, enter the URL, and for `POST`/`PUT` go to *
 ```
 codecrafthub/
 ├── app.py             # The Flask application: routes, validation and JSON file helpers
+├── dashboard.html     # Frontend dashboard (HTML/CSS/JS) generated with Bolt.new
 ├── courses.json       # Data file where courses are stored (auto-created as [])
 ├── requirements.txt   # Python dependencies (flask)
 ├── README.md          # This documentation
